@@ -1,0 +1,1031 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Índice de Incendios - Punilla</title>
+
+    <!-- Leaflet -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .volver-inicio {
+            align-items: center;
+            background: #173d28;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            border-radius: 999px;
+            bottom: 28px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+            color: #fff;
+            display: inline-flex;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            gap: 7px;
+            left: 15px;
+            padding: 11px 15px;
+            position: absolute;
+            text-decoration: none;
+            z-index: 1000;
+        }
+
+        .volver-inicio:hover {
+            background: #245b39;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: Arial, sans-serif;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        #info {
+            position: absolute;
+            z-index: 1000;
+            top: 15px;
+            right: 15px;
+            width: 330px;
+            max-width: calc(100% - 30px);
+
+            background: white;
+            padding: 16px;
+            border-radius: 10px;
+
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.25);
+        }
+
+        #info h2 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-size: 20px;
+        }
+
+        #info p {
+            margin: 6px 0;
+        }
+
+        .dato {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .dato:last-child {
+            border-bottom: none;
+        }
+
+        .valor {
+            font-weight: bold;
+        }
+
+        #estado {
+            font-size: 13px;
+            color: #555;
+            margin-top: 10px;
+        }
+
+        .fwi {
+            font-size: 30px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .leyenda {
+            margin-top: 12px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        #leyenda-riesgo {
+            position: absolute;
+            z-index: 1000;
+            left: 15px;
+            bottom: 25px;
+            width: 190px;
+            padding: 12px 14px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.25);
+            font-size: 13px;
+        }
+
+        #leyenda-riesgo strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        #leyenda-riesgo ul {
+            display: grid;
+            gap: 5px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        #leyenda-riesgo li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .muestra-color {
+            width: 15px;
+            height: 15px;
+            flex: none;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
+
+        .riesgo-bajo { background: #0db000; }
+        .riesgo-moderado { background: #038ff6; }
+        .riesgo-alto { background: #ffff00; }
+        .riesgo-muy-alto { background: #ffaa00; }
+        .riesgo-extremo { background: #ff0000; }
+
+        .nota-riesgo {
+            margin: 9px 0 0;
+            color: #555;
+            font-size: 11px;
+            line-height: 1.3;
+        }
+
+        .cargando {
+            color: #777;
+        }
+
+        .error {
+            color: #b00020;
+        }
+    </style>
+</head>
+
+<body>
+<a class="volver-inicio" href="index.html" aria-label="Volver a la página de inicio">
+    ← Inicio
+</a>
+
+<div id="map"></div>
+
+<div id="info">
+
+    <h2>Índice de Incendios</h2>
+
+    <div id="capa">
+        Cargando información...
+    </div>
+
+    <div id="datos">
+        <p class="cargando">
+            Hacé clic sobre el mapa para consultar un punto.
+        </p>
+    </div>
+
+    <div id="estado">
+        Comprobando capa vigente...
+    </div>
+
+    <div class="leyenda">
+        <strong>FWI</strong> = Fire Weather Index.
+        Representa las condiciones meteorológicas de peligro de incendio
+        durante el período más crítico de la tarde.
+    </div>
+
+</div>
+
+<div id="leyenda-riesgo" aria-label="Niveles de riesgo del FWI">
+    <strong>Niveles de riesgo FWI</strong>
+    <ul>
+        <li><span class="muestra-color riesgo-bajo" aria-hidden="true"></span>Bajo</li>
+        <li><span class="muestra-color riesgo-moderado" aria-hidden="true"></span>Moderado</li>
+        <li><span class="muestra-color riesgo-alto" aria-hidden="true"></span>Alto</li>
+        <li><span class="muestra-color riesgo-muy-alto" aria-hidden="true"></span>Muy alto</li>
+        <li><span class="muestra-color riesgo-extremo" aria-hidden="true"></span>Extremo</li>
+    </ul>
+    <p class="nota-riesgo">Indica el peligro potencial del fuego, no la probabilidad de que se inicie.</p>
+</div>
+
+<!-- Leaflet -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+    // ============================================================
+    // CONFIGURACIÓN
+    // ============================================================
+
+    const CONFIG_URL =
+        "https://mapascordoba.gob.ar/api/v1/config/getMapConfigByNumber/442?token=";
+
+    const DEFAULT_WMS =
+        "https://gn-idecor.mapascordoba.gob.ar/geoserver/wms";
+
+    const FWI_LAYER_NAME =
+        "idecor:FWI_Geotiff";
+
+    const FWI_STYLE =
+        "sty_fwi";
+
+    // ============================================================
+    // MAPA
+    // ============================================================
+
+    const map = L.map("map").setView(
+        [-32.119801, -62.226563],
+        6
+    );
+
+    // Mapa base de OpenStreetMap
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution:
+                '&copy; OpenStreetMap contributors'
+        }
+    ).addTo(map);
+
+    // Límites aproximados de Punilla
+    const punillaBounds = L.latLngBounds(
+        [-31.75, -64.95],
+        [-30.55, -64.00]
+    );
+
+    // ============================================================
+    // VARIABLES DEL FWI
+    // ============================================================
+
+    let fwiLayer = null;
+
+    let currentLayerName = FWI_LAYER_NAME;
+
+    let currentStyle = FWI_STYLE;
+
+    let currentTitle = "FWI - Predicción mañana";
+
+    let currentWmsUrl = DEFAULT_WMS;
+
+    // ============================================================
+    // BUSCAR RECURSIVAMENTE LA CAPA EN LA CONFIGURACIÓN
+    // ============================================================
+
+    function buscarCapaFWI(objeto) {
+
+        if (!objeto) {
+            return null;
+        }
+
+        if (Array.isArray(objeto)) {
+
+            for (const elemento of objeto) {
+
+                const encontrada =
+                    buscarCapaFWI(elemento);
+
+                if (encontrada) {
+                    return encontrada;
+                }
+            }
+
+            return null;
+        }
+
+        if (typeof objeto === "object") {
+
+            if (
+                objeto.name === "FWI_Geotiff" ||
+                objeto.name === "idecor:FWI_Geotiff"
+            ) {
+                return objeto;
+            }
+
+            for (const clave of Object.keys(objeto)) {
+
+                const encontrada =
+                    buscarCapaFWI(objeto[clave]);
+
+                if (encontrada) {
+                    return encontrada;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    // ============================================================
+    // OBTENER CONFIGURACIÓN OFICIAL
+    // ============================================================
+
+    async function cargarConfiguracion() {
+
+        try {
+
+            actualizarEstado(
+                "Consultando configuración de Mapas Córdoba..."
+            );
+
+            const respuesta =
+                await fetch(CONFIG_URL, {
+                    cache: "no-store"
+                });
+
+            if (!respuesta.ok) {
+                throw new Error(
+                    "No se pudo obtener la configuración."
+                );
+            }
+
+            const config =
+                await respuesta.json();
+
+            const capa =
+                buscarCapaFWI(config);
+
+            if (!capa) {
+
+                console.warn(
+                    "No se encontró FWI_Geotiff. Se utilizarán los valores conocidos."
+                );
+
+                actualizarEstado(
+                    "No se encontró la capa en la configuración. Usando configuración conocida."
+                );
+
+                actualizarCapa(
+                    FWI_LAYER_NAME,
+                    FWI_STYLE,
+                    "FWI - Predicción mañana",
+                    DEFAULT_WMS
+                );
+
+                return;
+            }
+
+            // ----------------------------------------------------
+            // NOMBRE
+            // ----------------------------------------------------
+
+            let nombre =
+                capa.name || FWI_LAYER_NAME;
+
+            if (!nombre.includes(":")) {
+                nombre = "idecor:" + nombre;
+            }
+
+            // ----------------------------------------------------
+            // ESTILO
+            // ----------------------------------------------------
+
+            const estilo =
+                capa.style ||
+                capa.styles ||
+                FWI_STYLE;
+
+            // ----------------------------------------------------
+            // TÍTULO
+            // ----------------------------------------------------
+
+            const titulo =
+                capa.title ||
+                "FWI - Predicción mañana";
+
+            // ----------------------------------------------------
+            // WMS
+            // ----------------------------------------------------
+
+            const wms =
+                capa.ows_url ||
+                capa.owsUrl ||
+                DEFAULT_WMS;
+
+            actualizarCapa(
+                nombre,
+                estilo,
+                titulo,
+                wms
+            );
+
+            actualizarEstado(
+                "Configuración actualizada: " +
+                new Date().toLocaleTimeString()
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Error cargando configuración:",
+                error
+            );
+
+            actualizarEstado(
+                "No se pudo actualizar la configuración. Se mantiene la última capa conocida."
+            );
+
+            // Fallback
+            if (!fwiLayer) {
+
+                actualizarCapa(
+                    FWI_LAYER_NAME,
+                    FWI_STYLE,
+                    "FWI - Predicción mañana",
+                    DEFAULT_WMS
+                );
+            }
+        }
+    }
+
+    // ============================================================
+    // CREAR / ACTUALIZAR CAPA WMS
+    // ============================================================
+
+    function actualizarCapa(
+        nombre,
+        estilo,
+        titulo,
+        wms
+    ) {
+
+        const cambio =
+            nombre !== currentLayerName ||
+            estilo !== currentStyle ||
+            wms !== currentWmsUrl ||
+            titulo !== currentTitle;
+
+        currentLayerName = nombre;
+        currentStyle = estilo;
+        currentTitle = titulo;
+        currentWmsUrl = wms;
+
+        if (!fwiLayer) {
+
+            fwiLayer =
+                L.tileLayer.wms(
+                    currentWmsUrl,
+                    {
+                        layers: currentLayerName,
+
+                        styles: currentStyle,
+
+                        format: "image/png",
+
+                        transparent: true,
+
+                        opacity: 0.70,
+
+                        version: "1.1.1",
+
+                        attribution:
+                            "IDECOR / Gobierno de Córdoba"
+                    }
+                );
+
+            fwiLayer.addTo(map);
+
+        } else if (cambio) {
+
+            fwiLayer.setUrl(
+                currentWmsUrl,
+                false
+            );
+
+            fwiLayer.setParams({
+                layers: currentLayerName,
+                styles: currentStyle
+            });
+        }
+
+        document.getElementById("capa").innerHTML =
+            "<strong>" +
+            escaparHTML(currentTitle) +
+            "</strong><br>" +
+            "<small>" +
+            escaparHTML(currentLayerName) +
+            "</small>";
+
+        console.log(
+            "Capa FWI:",
+            currentLayerName
+        );
+
+        console.log(
+            "Estilo:",
+            currentStyle
+        );
+
+        console.log(
+            "Título:",
+            currentTitle
+        );
+
+        console.log(
+            "WMS:",
+            currentWmsUrl
+        );
+    }
+
+    // ============================================================
+    // CLICK EN EL MAPA
+    // ============================================================
+
+    map.on(
+        "click",
+        async function(event) {
+
+            await consultarFWI(
+                event.latlng
+            );
+        }
+    );
+
+    // ============================================================
+    // GETFEATUREINFO
+    // ============================================================
+
+    async function consultarFWI(latlng) {
+
+        const datos =
+            document.getElementById("datos");
+
+        datos.innerHTML =
+            '<p class="cargando">Consultando FWI...</p>';
+
+        // --------------------------------------------------------
+        // Tamaño del mapa
+        // --------------------------------------------------------
+
+        const size =
+            map.getSize();
+
+        // --------------------------------------------------------
+        // Extensión visible
+        // --------------------------------------------------------
+
+        const bounds =
+            map.getBounds();
+
+        // Leaflet utiliza EPSG:3857
+        // para calcular la BBOX que espera el WMS.
+        const sw =
+            map.options.crs.project(
+                bounds.getSouthWest()
+            );
+
+        const ne =
+            map.options.crs.project(
+                bounds.getNorthEast()
+            );
+
+        const bbox =
+            [
+                sw.x,
+                sw.y,
+                ne.x,
+                ne.y
+            ].join(",");
+
+        // --------------------------------------------------------
+        // Posición del clic
+        // --------------------------------------------------------
+
+        const pixel =
+            map.latLngToContainerPoint(
+                latlng
+            );
+
+        const x =
+            Math.floor(pixel.x);
+
+        const y =
+            Math.floor(pixel.y);
+
+        // --------------------------------------------------------
+        // Parámetros EXACTOS del visor de Mapas Córdoba
+        // --------------------------------------------------------
+
+        const params = new URLSearchParams({
+
+            SERVICE: "WMS",
+
+            VERSION: "1.1.1",
+
+            REQUEST: "GetFeatureInfo",
+
+            LAYERS: currentLayerName,
+
+            QUERY_LAYERS: currentLayerName,
+
+            STYLES: currentStyle,
+
+            BBOX: bbox,
+
+            FEATURE_COUNT: "10",
+
+            WIDTH: String(size.x),
+
+            HEIGHT: String(size.y),
+
+            INFO_FORMAT: "application/json",
+
+            SRS: "EPSG:3857",
+
+            X: String(x),
+
+            Y: String(y)
+        });
+
+        const url =
+            currentWmsUrl +
+            "?" +
+            params.toString();
+
+        console.log(
+            "GetFeatureInfo:",
+            url
+        );
+
+        try {
+
+            const respuesta =
+                await fetch(url, {
+                    cache: "no-store"
+                });
+
+            if (!respuesta.ok) {
+
+                throw new Error(
+                    "HTTP " + respuesta.status
+                );
+            }
+
+            const json =
+                await respuesta.json();
+
+            console.log(
+                "Respuesta GetFeatureInfo:",
+                json
+            );
+
+            if (
+                !json ||
+                !json.features ||
+                json.features.length === 0
+            ) {
+
+                datos.innerHTML =
+                    "<p>No hay datos FWI disponibles para este punto.</p>";
+
+                return;
+            }
+
+            const feature =
+                json.features[0];
+
+            const propiedades =
+                feature.properties || {};
+
+            mostrarDatos(
+                propiedades,
+                latlng
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Error GetFeatureInfo:",
+                error
+            );
+
+            datos.innerHTML = `
+                <p class="error">
+                    No se pudieron obtener los datos de este punto.
+                </p>
+
+                <small>
+                    Si el mapa se visualiza correctamente pero aparece
+                    este mensaje, probablemente el servidor WMS no permita
+                    consultas desde el navegador debido a CORS.
+                </small>
+            `;
+        }
+    }
+
+    // ============================================================
+    // MOSTRAR DATOS
+    // ============================================================
+
+    function mostrarDatos(
+        propiedades,
+        latlng
+    ) {
+
+        console.log(
+            "Propiedades recibidas:",
+            propiedades
+        );
+
+        // --------------------------------------------------------
+        // Intentamos reconocer los nombres de las bandas.
+        // El GeoServer puede devolver Band1, Band2, etc.
+        // --------------------------------------------------------
+
+        const fwi =
+            obtenerValor(
+                propiedades,
+                [
+                    "Band1",
+                    "band1",
+                    "FWI",
+                    "fwi"
+                ]
+            );
+
+        const precipitacion =
+            obtenerValor(
+                propiedades,
+                [
+                    "Band2",
+                    "band2",
+                    "Pp acumulada (mm)",
+                    "Pp_acumulada"
+                ]
+            );
+
+        const viento =
+            obtenerValor(
+                propiedades,
+                [
+                    "Band3",
+                    "band3",
+                    "Viento (km/h)",
+                    "Viento"
+                ]
+            );
+
+        const humedad =
+            obtenerValor(
+                propiedades,
+                [
+                    "Band4",
+                    "band4",
+                    "Humedad relativa (%)",
+                    "Humedad"
+                ]
+            );
+
+        const temperatura =
+            obtenerValor(
+                propiedades,
+                [
+                    "Band5",
+                    "band5",
+                    "Temperatura (°C)",
+                    "Temperatura"
+                ]
+            );
+
+        // --------------------------------------------------------
+        // HTML
+        // --------------------------------------------------------
+
+        let html = "";
+
+        html += `
+            <div>
+                <strong>Ubicación</strong><br>
+                ${latlng.lat.toFixed(5)},
+                ${latlng.lng.toFixed(5)}
+            </div>
+        `;
+
+        html += `
+            <div class="fwi">
+                FWI: ${formatear(fwi)}
+            </div>
+        `;
+
+        html += crearDato(
+            "Precipitación acumulada",
+            precipitacion,
+            "mm"
+        );
+
+        html += crearDato(
+            "Viento",
+            viento,
+            "km/h"
+        );
+
+        html += crearDato(
+            "Humedad relativa",
+            humedad,
+            "%"
+        );
+
+        html += crearDato(
+            "Temperatura",
+            temperatura,
+            "°C"
+        );
+
+        // Si el servidor devuelve otros campos,
+        // también los mostramos.
+        const conocidas = [
+            "Band1",
+            "band1",
+            "Band2",
+            "band2",
+            "Band3",
+            "band3",
+            "Band4",
+            "band4",
+            "Band5",
+            "band5",
+            "FWI",
+            "fwi"
+        ];
+
+        const extras =
+            Object.keys(propiedades)
+                .filter(
+                    clave =>
+                        !conocidas.includes(clave)
+                );
+
+        if (extras.length > 0) {
+
+            html += `
+                <hr>
+                <strong>Otros datos</strong>
+            `;
+
+            for (const clave of extras) {
+
+                html += crearDato(
+                    clave,
+                    propiedades[clave],
+                    ""
+                );
+            }
+        }
+
+        document.getElementById("datos").innerHTML =
+            html;
+    }
+
+    // ============================================================
+    // CREAR FILA DE DATO
+    // ============================================================
+
+    function crearDato(
+        nombre,
+        valor,
+        unidad
+    ) {
+
+        if (
+            valor === null ||
+            valor === undefined ||
+            valor === ""
+        ) {
+            valor = "Sin datos";
+        } else {
+
+            valor = formatear(valor);
+        }
+
+        return `
+            <div class="dato">
+
+                <span>
+                    ${escaparHTML(nombre)}
+                </span>
+
+                <span class="valor">
+                    ${escaparHTML(
+                        String(valor)
+                    )}
+                    ${unidad}
+                </span>
+
+            </div>
+        `;
+    }
+
+    // ============================================================
+    // BUSCAR VALOR
+    // ============================================================
+
+    function obtenerValor(
+        objeto,
+        nombres
+    ) {
+
+        for (const nombre of nombres) {
+
+            if (
+                Object.prototype.hasOwnProperty.call(
+                    objeto,
+                    nombre
+                )
+            ) {
+                return objeto[nombre];
+            }
+        }
+
+        return null;
+    }
+
+    // ============================================================
+    // FORMATEAR NÚMEROS
+    // ============================================================
+
+    function formatear(valor) {
+
+        if (
+            typeof valor === "number"
+        ) {
+
+            return Number(
+                valor.toFixed(2)
+            );
+        }
+
+        const numero =
+            Number(valor);
+
+        if (
+            !Number.isNaN(numero) &&
+            valor !== ""
+        ) {
+
+            return Number(
+                numero.toFixed(2)
+            );
+        }
+
+        return valor;
+    }
+
+    // ============================================================
+    // ESTADO
+    // ============================================================
+
+    function actualizarEstado(texto) {
+
+        document.getElementById(
+            "estado"
+        ).textContent = texto;
+    }
+
+    // ============================================================
+    // SEGURIDAD HTML
+    // ============================================================
+
+    function escaparHTML(texto) {
+
+        return String(texto)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    // ============================================================
+    // INICIALIZACIÓN
+    // ============================================================
+
+    cargarConfiguracion();
+
+    // ============================================================
+    // ACTUALIZACIÓN AUTOMÁTICA
+    //
+    // Cada 15 minutos comprueba si Mapas Córdoba cambió
+    // la capa vigente.
+    // ============================================================
+
+    setInterval(
+        cargarConfiguracion,
+        15 * 60 * 1000
+    );
+
+</script>
+
+</body>
+</html>

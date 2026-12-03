@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153d27">
+  <meta name="description" content="Panel local para consultar el riesgo de incendios y registrar novedades en Punilla.">
+  <title>Punilla Alerta | Incendios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="Punilla Alerta, inicio">
+      <span class="brand-mark" aria-hidden="true">🔥</span>
+      <span class="brand-name">PUNILLA <strong>ALERTA</strong><small>PREVENCIÓN Y RESPUESTA</small></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú">☰</button>
+    <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="mapa.html">Mapa de riesgo</a>
+      <a href="#registros">Registros</a>
+      <a href="#flora-fauna">Flora y fauna</a>
+      <a href="#prevencion">Prevención</a>
+    </nav>
+    <a class="header-action" href="#flora-fauna"><span aria-hidden="true">♧</span> Flora y fauna</a>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <p class="eyebrow"><span class="live-dot"></span> CENTRO DE INFORMACIÓN · VALLE DE PUNILLA</p>
+        <h1>Alerta Forestal</h1>
+        <p class="hero-copy">Información para actuar a tiempo.<br>Registrá novedades y consultá el riesgo en la zona.</p>
+        <a class="button button-primary" href="mapa.html">
+          Consultar riesgo de incendios actualizados <span aria-hidden="true">→</span>
+        </a>
+        <p class="hero-note">Mapa de riesgo meteorológico y focos registrados</p>
+      </div>
+      <div class="hero-badge" aria-label="Preparación y respuesta">
+        <span aria-hidden="true">🛡️</span>
+        <strong>Preparación<br>y respuesta</strong>
+      </div>
+      <a class="scroll-cue" href="#accesos" aria-label="Ver accesos rápidos">↓</a>
+    </section>
+
+    <section class="quick-section" id="accesos" aria-label="Accesos rápidos">
+      <a class="quick-card" href="mapa.html">
+        <span class="quick-icon" aria-hidden="true">⌖</span>
+        <span class="quick-title">Mapa de riesgo</span>
+        <span class="quick-copy">Consultá las condiciones<br>actualizadas de la zona.</span>
+        <span class="quick-link">Abrir mapa <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="quick-card" href="#registros">
+        <span class="quick-icon" aria-hidden="true">▤</span>
+        <span class="quick-title">Novedades</span>
+        <span class="quick-copy">Revisá los últimos registros<br>cargados por el equipo.</span>
+        <span class="quick-link">Ver registros <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="quick-card" href="#flora-fauna">
+        <span class="quick-icon" aria-hidden="true">♧</span>
+        <span class="quick-title">Flora y fauna</span>
+        <span class="quick-copy">Conocé especies autóctonas<br>y su comportamiento en riesgos.</span>
+        <span class="quick-link">Ver especies <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="quick-card" href="#prevencion">
+        <span class="quick-icon" aria-hidden="true">♡</span>
+        <span class="quick-title">Prevención</span>
+        <span class="quick-copy">Tené a mano recomendaciones<br>y contactos de emergencia.</span>
+        <span class="quick-link">Ver información <span aria-hidden="true">→</span></span>
+      </a>
+    </section>
+
+    <section class="content-section" id="registros">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow-dark">SEGUIMIENTO EN LA ZONA</p>
+          <h2>Últimas novedades</h2>
+          <p class="section-intro">Registros cargados desde este dispositivo.</p>
+        </div>
+        <a class="text-link" href="#flora-fauna">♧ Consultar flora y fauna</a>
+      </div>
+      <div class="records-panel">
+        <div class="records-header">
+          <span>Registro</span><span>Localidad / zona</span><span>Estado</span><span>Fecha</span>
+        </div>
+        <div id="records-list" class="records-list" aria-live="polite">
+          <div class="empty-state">
+            <span aria-hidden="true">▤</span>
+            <strong>Todavía no hay novedades cargadas</strong>
+            <span>Usá el formulario para registrar un incendio, zona o localidad.</span>
+          </div>
+        </div>
+      </div>
+      <p class="local-storage-note">Los registros se guardan en este navegador y no se comparten con otros dispositivos.</p>
+    </section>
+
+    <section class="wildlife-section" id="flora-fauna">
+      <div class="wildlife-heading">
+        <div>
+          <p class="eyebrow eyebrow-dark">BIODIVERSIDAD EN PELIGRO</p>
+          <h2>Flora y fauna autóctona</h2>
+          <p class="section-intro">Especies de Córdoba y comportamiento frente a incendios forestales.</p>
+        </div>
+        <span class="risk-badge">⚠️ Riesgo operativo</span>
+      </div>
+
+      <figure class="species-guide">
+        <img src="assets/guia-flora-fauna.png" alt="Guía ilustrada con mamíferos, reptiles, anfibios, aves, peces y flora autóctona de Córdoba">
+        <figcaption>Guía visual de especies mencionadas en la investigación.</figcaption>
+      </figure>
+
+      <div class="category-grid">
+        <article class="species-category">
+          <h3>🦊 Mamíferos</h3>
+          <ul>
+            <li><strong>Aguará guazú.</strong> Huye a grandes distancias y puede desorientarse, cruzando rutas y exponerse a atropellamientos.</li>
+            <li><strong>Guanaco.</strong> Vive en grupos; el fuego corta rutas de escape y destruye pastizales.</li>
+            <li><strong>Carpincho.</strong> Busca humedales y agua; pierde refugios y alimentos.</li>
+            <li><strong>Tapetí.</strong> Tiene dificultades para escapar ante el avance rápido de las llamas.</li>
+            <li><strong>Oso melero.</strong> Se desplaza lentamente y puede quedar vulnerable al fuego y al humo.</li>
+            <li><strong>Gato del pajonal.</strong> Pierde refugios de pastizal y arbustales y queda con menos presas.</li>
+            <li><strong>Pecarí de collar.</strong> Puede desorientarse y quedar atrapado en zonas de monte.</li>
+          </ul>
+        </article>
+
+        <article class="species-category">
+          <h3>🐍 Reptiles</h3>
+          <ul>
+            <li><strong>Lamparlagua.</strong> La serpiente pierde escondites y animales de los que se alimenta.</li>
+            <li><strong>Lagartijas y lagartos.</strong> Los refugios bajo piedras, pastizales y arbustos desaparecen con el fuego.</li>
+          </ul>
+          <h3>🐸 Anfibios</h3>
+          <ul>
+            <li><strong>Sapo de Achala.</strong> Dependiendo de arroyos y ambientes húmedos, puede quedar sin vegetación protectora y con menor disponibilidad de agua.</li>
+          </ul>
+        </article>
+
+        <article class="species-category">
+          <h3>🦅 Aves</h3>
+          <ul>
+            <li><strong>Loro hablador.</strong> Puede perder nidos, refugios y fuentes de alimento.</li>
+            <li><strong>Águila coronada.</strong> La destrucción de árboles reduce sus sitios de alimentación y reproducción.</li>
+          </ul>
+          <h3>🐟 Peces</h3>
+          <ul>
+            <li><strong>Mojarras.</strong> Sufren contaminación por cenizas y sedimentos.</li>
+            <li><strong>Dientudos y viejas del agua.</strong> Pierden vegetación ribereña y sufren cambios en la calidad del agua.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="flora-heading">
+        <p class="eyebrow eyebrow-dark">FLORA NATIVA DE CÓRDOBA</p>
+        <h3>Árboles y plantas fundamentales</h3>
+      </div>
+      <div class="plant-grid">
+        <article class="plant-card"><img src="assets/algarrobo.jpg" alt="Algarrobo"><div><h3>Algarrobo</h3><p><strong>Riesgo:</strong> puede destruir ejemplares adultos y dificultar la regeneración.</p><span>Da sombra, alimento y refugio.</span></div></article>
+        <article class="plant-card"><img src="assets/tabaquillo.jpg" alt="Tabaquillo"><div><h3>Tabaquillo</h3><p><strong>Riesgo:</strong> destruye bosques de altura y afecta el suelo y la humedad.</p><span>Protege zonas serranas altas.</span></div></article>
+        <article class="plant-card"><img src="assets/espinillo.jpg" alt="Espinillo"><div><h3>Espinillo</h3><p><strong>Riesgo:</strong> el fuego puede eliminar grandes sectores de crecimiento.</p><span>Refugio y alimento para fauna.</span></div></article>
+        <article class="plant-card"><img src="assets/chanar.jpg" alt="Chañar"><div><h3>Chañar</h3><p><strong>Riesgo:</strong> afecta el crecimiento y reduce frutos disponibles.</p><span>Produce frutos para la fauna.</span></div></article>
+        <article class="plant-card"><img src="assets/molle.jpg" alt="Molle"><div><h3>Molle</h3><p><strong>Riesgo:</strong> su pérdida perjudica el bosque serrano y sus animales.</p><span>Aporta alimento y protección.</span></div></article>
+        <article class="plant-card"><img src="assets/peperina.jpg" alt="Peperina"><div><h3>Peperina</h3><p><strong>Riesgo:</strong> el fuego destruye poblaciones y reduce la biodiversidad.</p><span>Planta aromática característica.</span></div></article>
+        <article class="plant-card"><img src="assets/tala.jpg" alt="Tala"><div><h3>Tala</h3><p><strong>Riesgo:</strong> puede destruir ramas y lugares de nidificación.</p><span>Alimento y refugio para aves.</span></div></article>
+      </div>
+    </section>
+
+    <section class="prevention-section" id="prevencion">
+      <div>
+        <p class="eyebrow eyebrow-dark">CUIDARNOS ES TAREA DE TODOS</p>
+        <h2>Ante una emergencia</h2>
+      </div>
+      <div class="prevention-tip"><span>01</span><p>Avisá al cuartel o a los servicios de emergencia por los canales oficiales.</p></div>
+      <div class="prevention-tip"><span>02</span><p>No te acerques al fuego ni ingreses en caminos con humo o visibilidad reducida.</p></div>
+      <div class="prevention-tip"><span>03</span><p>Seguí las indicaciones de bomberos, Defensa Civil y autoridades locales.</p></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand brand-footer" href="#inicio"><span class="brand-mark" aria-hidden="true">🔥</span><span class="brand-name">PUNILLA <strong>ALERTA</strong><small>PREVENCIÓN Y RESPUESTA</small></span></a>
+    <span>Herramienta informativa para la zona de Punilla.</span>
+    <a href="mapa.html">Consultar mapa de riesgo →</a>
+  </footer>
+</body>
+</html>
